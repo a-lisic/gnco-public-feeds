@@ -26,7 +26,7 @@ Production runs use `.github/workflows/refresh-gnco-feeds.yml`. The Pages
 publishing source must be set to **GitHub Actions**, and only the default branch
 may deploy to the `github-pages` environment.
 
-The hourly schedule is not a real-time guarantee. Use **Run workflow** on the
+The schedule runs every 20 minutes and is not a real-time guarantee. Use **Run workflow** on the
 default branch when a newly published Church Center item must appear promptly.
 GitHub can automatically disable schedules in a public repository after 60 days
 without repository activity, so GNCO must verify the workflow and `health.json`

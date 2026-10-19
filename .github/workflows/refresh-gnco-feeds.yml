@@ -3,8 +3,8 @@ name: Refresh GNCO public feeds
 on:
   workflow_dispatch:
   schedule:
-    # UTC. Minute 17 avoids GitHub's high-load start-of-hour window.
-    - cron: "17 * * * *"
+    # UTC. Multiple off-hour opportunities reduce gaps when scheduled jobs are delayed.
+    - cron: "7,27,47 * * * *"
   push:
     branches: [main]
     paths:
