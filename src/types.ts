@@ -63,6 +63,10 @@ export interface MessageRecord {
   notesUrl: string | null;
   image: Artwork | null;
   recordVersion: string;
+  outline?: string[];
+  scriptures?: string[];
+  youtubeId?: string;
+  notesSource?: string;
 }
 
 export interface SeriesRecord {
@@ -85,6 +89,7 @@ export interface StreamEnvelope<T> {
   sourceFetchedAt: string | null;
   staleAfterSeconds: number;
   records: T[];
+  archiveComplete?: boolean;
 }
 
 export interface EventDraft extends Omit<EventRecord, "image" | "recordVersion"> {
@@ -115,6 +120,8 @@ export interface JsonApiResource {
 }
 
 export interface JsonApiDocument {
+  meta?: { total_count?: number };
+  links?: { next?: string | null };
   data?: JsonApiResource | JsonApiResource[];
   included?: JsonApiResource[];
 }

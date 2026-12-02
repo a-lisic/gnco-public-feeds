@@ -38,3 +38,24 @@ message facts are never held back by optional artwork. If a source stream
 itself cannot refresh, the build preserves its last known records for local
 diagnosis but exits unsuccessfully; GitHub Actions will not deploy that stale
 build or falsely report a healthy refresh.
+
+## Automatic sermon archive
+
+`v1/messages.json` now contains the complete public channel archive, not a recent
+12-item window. `archiveComplete: true` is emitted only after every provider page
+and public notes document succeeds. Pagination is bounded to 5,000 records and
+checks provider totals/duplicate IDs. A failed refresh never replaces production
+with a partial archive. New, edited and removed public episodes follow PCO on the
+next successful scheduled run. Drafts/private source files and personal note
+responses are not read. Public outline, Scripture references and validated
+YouTube IDs accompany metadata; markup/scripts and Bible blockquotes are removed.
+
+The church website renders `/messages/{episodeId}` on demand, updates searchable
+notes and its sitemap, and needs no manual import/deploy per sermon. Sunday Ops
+links to the website status check. Normal cadence is 20 minutes plus website
+cache refresh; Actions delays/outages are possible. Check `health.json`, message
+`sourceFetchedAt`, and Actions logs if an item is late; rerun **Refresh GNCO public
+feeds** after correcting public PCO source information. Removing a public episode
+removes it from the next complete feed. Rollback is a scoped Git revert; there are
+no migrations/secrets. Do not restore an old deployment to remove a sermon—remove
+it in PCO and run the feed instead.

@@ -223,6 +223,7 @@ export function normalizeMessages(document: JsonApiDocument): MessageDraft[] {
         url,
         notesUrl: safeHttpsUrl(a.notes_url) || `${url.replace(/\/$/, "")}/notes`,
         sourceArtwork: publishingArtwork(a),
+        youtubeId: typeof a.library_video_url === "string" ? a.library_video_url.match(/^https:\/\/(?:www\.)?youtube\.com\/embed\/([\w-]{11})(?:[?/#]|$)/)?.[1] : undefined,
       });
     } catch (error) {
       logError("normalize.message", error, { sourceId: episode.id || null });
