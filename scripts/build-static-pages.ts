@@ -3,6 +3,8 @@ import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { filterExpiredEvents, normalizeEvents, normalizeMessages, normalizeSeries } from "../src/normalize";
+import { assertCompleteMessageArchive } from "../src/message-archive";
+import { addPublicNotes } from "../src/message-notes";
 import { ChurchCenterClient } from "../src/planning-center";
 import type {
   AnyDraft,
@@ -251,7 +253,7 @@ async function hydrateDrafts(
       const current = index;
       index += 1;
       const draft = drafts[current];
-      if (draft) records[current] = await hydrateDraft(config, draft, previousEnvelope);
+      if (draft) records[current] = await hydrateDraft(config, draft.kind === "message" ? await addPublicNotes(draft) : draft, previousEnvelope);
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(drafts.length, 1)) }, () => worker()));
@@ -267,7 +269,7 @@ function validEnvelope(value: unknown, stream: StreamName): value is StreamEnvel
     typeof envelope.sourceFetchedAt === "string" &&
     Number.isFinite(Date.parse(envelope.sourceFetchedAt)) &&
     Array.isArray(envelope.records) &&
-    envelope.records.length <= 100
+    envelope.records.length <= (stream === "messages" ? 5000 : 100)
   );
 }
 
@@ -360,6 +362,7 @@ async function freshDrafts(
     const document = await client.messages();
     assertCollection(document, "messages");
     const drafts = normalizeMessages(document);
+    assertCompleteMessageArchive(document, drafts, client.channelId);
     assertNormalized(document, drafts, stream);
     return drafts;
   }
@@ -386,6 +389,7 @@ async function buildStream(
       sourceFetchedAt: fetchedAt,
       staleAfterSeconds: config.staleAfterSeconds,
       records,
+      ...(stream === "messages" ? { archiveComplete: true } : {}),
     };
   } catch (error) {
     if (!previous) throw new Error(`${stream} refresh failed without a previous deployment: ${errorMessage(error)}`);

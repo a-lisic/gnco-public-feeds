@@ -37,11 +37,38 @@ export class ChurchCenterClient {
     );
   }
 
-  messages(): Promise<JsonApiDocument> {
+  async messages(): Promise<JsonApiDocument> {
     const channelId = encodeURIComponent(this.channelId);
-    return this.get(
-      `/publishing/v2/episodes?where%5Bchannel_id%5D=${channelId}&filter=published_to_library&order=-published_to_library_at&include=speakerships.speaker,series&per_page=12`,
-    );
+    const data: NonNullable<JsonApiDocument["included"]> = [];
+    const included = new Map<string, NonNullable<JsonApiDocument["included"]>[number]>();
+    const seen = new Set<string>();
+    let offset = 0;
+    for (let page = 0; page < 50; page += 1) {
+      const document = await this.get(
+        `/publishing/v2/episodes?where%5Bchannel_id%5D=${channelId}&filter=published_to_library&order=-published_to_library_at&include=speakerships.speaker,series&per_page=100&offset=${offset}`,
+      );
+      if (!Array.isArray(document.data)) throw new Error("Message archive response is not a collection");
+      for (const record of document.data) {
+        if (!record.id || seen.has(record.id)) throw new Error("Message archive changed during pagination; retry required");
+        seen.add(record.id);
+        data.push(record);
+      }
+      for (const item of document.included || []) included.set(`${item.type}:${item.id}`, item);
+      const total = document.meta?.total_count;
+      const next = document.links?.next;
+      if (!next) {
+        if (typeof total !== "number" || total !== data.length) throw new Error("Message archive completeness could not be verified");
+        return { data, included: [...included.values()] };
+      }
+      // Never send the public organization token to a provider-supplied URL.
+      const nextUrl = new URL(next);
+      const nextOffset = Number(nextUrl.searchParams.get("offset"));
+      if (nextUrl.origin !== API_ORIGIN || nextUrl.pathname !== "/publishing/v2/episodes" || !Number.isSafeInteger(nextOffset) || nextOffset <= offset || nextOffset > 4900) {
+        throw new Error("Invalid message archive pagination");
+      }
+      offset = nextOffset;
+    }
+    throw new Error("Message archive exceeds the 5,000-record safety limit");
   }
 
   featuredSeries(): Promise<JsonApiDocument> {
