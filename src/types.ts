@@ -1,3 +1,4 @@
+import type { NoteBlock } from "./note-blocks";
 export type StreamName = "events" | "messages" | "series";
 export type FeedStatus = "live" | "stale" | "unavailable";
 
@@ -63,6 +64,7 @@ export interface MessageRecord {
   notesUrl: string | null;
   image: Artwork | null;
   recordVersion: string;
+  notes?: NoteBlock[];
   outline?: string[];
   scriptures?: string[];
   youtubeId?: string;
