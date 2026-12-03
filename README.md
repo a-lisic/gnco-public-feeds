@@ -48,7 +48,7 @@ checks provider totals/duplicate IDs. A failed refresh never replaces production
 with a partial archive. New, edited and removed public episodes follow PCO on the
 next successful scheduled run. Drafts/private source files and personal note
 responses are not read. Public outline, Scripture references and validated
-YouTube IDs accompany metadata; markup/scripts and Bible blockquotes are removed.
+YouTube IDs accompany metadata; scripts/styles/personal controls are removed. The text-only `notes` block tree preserves source headings, lists, line breaks, strong/italic emphasis, public template answers and Scripture quotations with their references. Bible translation labels remain as published. Legacy `outline` stays available for search/backward compatibility.
 
 The church website renders `/messages/{episodeId}` on demand, updates searchable
 notes and its sitemap, and needs no manual import/deploy per sermon. Sunday Ops
@@ -59,3 +59,9 @@ feeds** after correcting public PCO source information. Removing a public episod
 removes it from the next complete feed. Rollback is a scoped Git revert; there are
 no migrations/secrets. Do not restore an old deployment to remove a sermon—remove
 it in PCO and run the feed instead.
+
+To audit reading-note fidelity after a build, run
+`npx tsx scripts/verify-note-fidelity.ts`. It compares every public source note
+with the structured output, excluding repeated source headers and personal
+controls. Unknown block elements or excessive nesting fail the refresh rather
+than silently dropping teaching. No provider HTML is published for execution.

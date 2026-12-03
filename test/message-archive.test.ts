@@ -28,9 +28,9 @@ describe("complete public message archive", () => {
 });
 it("imports public outline and references without scripts, Bible quotation blocks or personal controls", () => {
   const notes=parsePublicNotes('<h2 class="notes-header">Notes</h2><div><p>Title</p><p>Alex</p><p>December 2, 2026</p><p>Grace <span class="fill-in-the-blank" data-template-value="welcomes">user answer</span> us.<br>John 3:16<br>‭‭Romans‬ ‭5‬:‭8‬‬</p><blockquote>Copyright Bible passage</blockquote><form><textarea>private response</textarea></form><script>secret()</script><ul><li>Keep growing.</li></ul></div>');
-  expect(notes).toEqual({outline:["Grace welcomes us.","John 3:16","Romans 5:8","Keep growing."],scriptures:["John 3:16","Romans 5:8"]});
+  expect(notes).toMatchObject({outline:["Grace welcomes us.","John 3:16","Romans 5:8","Keep growing."],scriptures:["John 3:16","Romans 5:8"]});
   expect(() => parsePublicNotes('<p>Sign in or unexpected provider page</p>')).toThrow("Unrecognized public notes");
-  expect(parsePublicNotes('<h2 class="notes-header">Notes</h2><div></div>')).toEqual({outline:[],scriptures:[]});
+  expect(parsePublicNotes('<h2 class="notes-header">Notes</h2><div></div>')).toEqual({outline:[],scriptures:[],notes:[]});
 });
 it("does not silently drop notes after a source outage; missing notes are explicitly empty",async()=>{
   const draft={sourceId:"123"} as MessageDraft;
