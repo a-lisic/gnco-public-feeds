@@ -210,3 +210,21 @@ describe("artwork source allowlist", () => {
     expect(artworkSourceAllowed(url)).toBe(false);
   });
 });
+
+describe("message video URLs", () => {
+  it.each([
+    ["https://www.youtube.com/watch?v=ee17rgqTucc", "ee17rgqTucc"],
+    ["https://www.youtube.com/embed/ee17rgqTucc?rel=0", "ee17rgqTucc"],
+    ["https://youtu.be/ee17rgqTucc?t=2", "ee17rgqTucc"],
+    ["https://youtube.com/shorts/ee17rgqTucc", "ee17rgqTucc"],
+    ["https://youtube.com.attacker.example/watch?v=ee17rgqTucc", undefined],
+    ["https://youtube.com/watch?v=invalid", undefined],
+    ["not-a-url", undefined],
+  ])("normalizes %s", (library_video_url, expected) => {
+    const messages = normalizeMessages({ data: [{ type: "Episode", id: "802321", attributes: {
+      title: "Invasion of Light", published_to_library_at: "2026-12-06T16:00:00Z", library_video_url,
+    } }] });
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.youtubeId).toBe(expected);
+  });
+});
