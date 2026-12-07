@@ -197,6 +197,23 @@ function messageSeries(document: JsonApiDocument, episode: JsonApiResource) {
   };
 }
 
+function youtubeVideoId(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return undefined;
+    const host = url.hostname.toLowerCase();
+    const id = host === "youtu.be" ? url.pathname.slice(1)
+      : ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)
+        ? url.pathname === "/watch" ? url.searchParams.get("v")
+          : url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)\/?$/)?.[1]
+        : undefined;
+    return id && /^[\w-]{11}$/.test(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function normalizeMessages(document: JsonApiDocument): MessageDraft[] {
   const output: MessageDraft[] = [];
   for (const episode of resources(document)) {
@@ -223,7 +240,7 @@ export function normalizeMessages(document: JsonApiDocument): MessageDraft[] {
         url,
         notesUrl: safeHttpsUrl(a.notes_url) || `${url.replace(/\/$/, "")}/notes`,
         sourceArtwork: publishingArtwork(a),
-        youtubeId: typeof a.library_video_url === "string" ? a.library_video_url.match(/^https:\/\/(?:www\.)?youtube\.com\/embed\/([\w-]{11})(?:[?/#]|$)/)?.[1] : undefined,
+        youtubeId: youtubeVideoId(a.library_video_url),
       });
     } catch (error) {
       logError("normalize.message", error, { sourceId: episode.id || null });
