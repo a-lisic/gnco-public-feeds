@@ -65,3 +65,7 @@ To audit reading-note fidelity after a build, run
 with the structured output, excluding repeated source headers and personal
 controls. Unknown block elements or excessive nesting fail the refresh rather
 than silently dropping teaching. No provider HTML is published for execution.
+
+## Independent automatic freshness recovery
+
+The optional [Railway watchdog](railway-crons/feed-refresh/README.md) checks the public message feed every 20 minutes and dispatches the existing validated publisher once source age reaches 45 minutes. This avoids relying on punctual GitHub scheduled dispatches. The publisher itself remains credential-free; only the separate Railway watchdog needs a fine-grained token limited to Actions write for this repository. That token is never stored in the repository. Deployment alone does not enable recovery: install the scoped credential, explicitly enable, and verify scheduled execution plus actual public freshness. The website’s two-hour freshness guard remains unchanged.

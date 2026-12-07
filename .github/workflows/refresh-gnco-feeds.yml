@@ -19,7 +19,8 @@ on:
 
 concurrency:
   group: "gnco-public-feeds-pages"
-  cancel-in-progress: true
+  # A delayed scheduled start must not cancel an in-flight recovery publication.
+  cancel-in-progress: false
 
 jobs:
   build:
